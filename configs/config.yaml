@@ -1,0 +1,78 @@
+# Dataset paths (relative to parent directory)
+data:
+  base_path: "../datasets"  # From work/ folder, go up to dayzero_26, then into datasets
+  
+  # Individual dataset paths (relative to base_path)
+  levir_cd: "LEVIR CD"
+  levir_cd_256: "LEVIR-CD-256"
+  levir_cd_plus: "LEVIR-CD+"
+  s2looking: "S2Looking/S2Looking"
+  whu_cd: "WHU-CD Dataset(Unmodified from Website)/Building change detection dataset_add"
+  sysu_cd: "hub/datasets--ericyu--SYSU_CD/snapshots/fa1aa2f7a050b015a03417b2ac45c34506c031b8/data"
+  spacenet7: "Spacenet 7 Multi-Temporal Urban Development"
+  oscd: "Onera Satellite Change Detection dataset - Images/Onera Satellite Change Detection dataset - Images"
+  xview2: "xview2_train_images_labels_targets_Download_Challenge_training_set/train"
+  
+  # Which dataset to use (start with fastest)
+  train_dataset: "levir_cd_256"  # Options: levir_cd, levir_cd_256, s2looking, mixed
+  
+  # Image settings
+  img_size: 256
+  num_workers: 4
+  pin_memory: true
+
+# Model architecture
+model:
+  encoder: "resnet34"           # Options: resnet34, resnet50, efficientnet-b0
+  encoder_weights: "imagenet"   # Pretrained weights
+  in_channels: 6                # 3 (RGB image A) + 3 (RGB image B) = 6 channels
+  classes: 1                    # Binary: change / no-change
+  activation: null              # Sigmoid applied in loss
+
+# Training hyperparameters
+training:
+  batch_size: 8                 # Safe for RTX 4050 6GB with 256x256
+  epochs: 50
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-4
+  
+  # Scheduler
+  scheduler: "cosine"           # Options: cosine, step, plateau
+  warmup_epochs: 5
+  min_lr: 1.0e-6
+  
+  # Loss
+  loss: "bce_dice"              # Options: bce, dice, bce_dice, focal
+  bce_weight: 0.5
+  dice_weight: 0.5
+  
+  # Early stopping
+  patience: 10
+  min_delta: 0.001
+
+# Augmentations
+augmentations:
+  horizontal_flip: true
+  vertical_flip: true
+  rotate_90: true
+  random_brightness_contrast: true
+  gaussian_noise: false
+  random_crop: false            # Enable for full-res datasets
+
+# Validation
+validation:
+  val_split: 0.1
+  metrics: ["iou", "f1", "precision", "recall"]
+
+# Checkpointing
+checkpoint:
+  save_dir: "checkpoints"
+  save_best_only: true
+  save_every_n_epochs: 10
+
+# Inference
+inference:
+  threshold: 0.5
+  tile_size: 512
+  tile_overlap: 64
+  output_dir: "outputs"
